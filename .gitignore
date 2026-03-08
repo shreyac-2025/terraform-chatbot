@@ -1,0 +1,8 @@
+.env
+data/
+__pycache__/
+*.faiss
+*.json
+venv/
+.DS_Store
+*.pyc
