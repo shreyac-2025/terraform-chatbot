@@ -1,0 +1,23 @@
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.4.4
+    hooks:
+      - id: ruff
+        args: [--fix]        # ← auto-fixes lint issues
+      - id: ruff-format      # ← auto-formats code style
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      # prevents accidentally committing .env
+      - id: detect-private-key
+      # removes trailing whitespace
+      - id: trailing-whitespace
+      # ensures files end with newline
+      - id: end-of-file-fixer
+      # validates yaml files like CONFIG.yaml
+      - id: check-yaml
+      # prevents large files being committed
+      - id: check-added-large-files
+        args: [--maxkb=500]

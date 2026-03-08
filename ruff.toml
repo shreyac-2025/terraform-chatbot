@@ -1,0 +1,17 @@
+# ruff.toml
+line-length = 100
+target-version = "py311"
+
+[lint]
+# E = pycodestyle errors
+# F = pyflakes (unused imports, undefined vars)
+# I = isort (import sorting)
+# W = warnings
+select = ["E", "F", "I", "W"]
+
+ignore = [
+    "E501",  # line too long — ruff-format handles this
+]
+
+[lint.isort]
+known-first-party = ["config", "retriever", "chatbot", "ingest"]

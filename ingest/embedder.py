@@ -1,15 +1,15 @@
-from pathlib import Path
-import os 
-from config import config 
 import json
-from sentence_transformers import SentenceTransformer
-import numpy as np
+from pathlib import Path
+
 import faiss
+from sentence_transformers import SentenceTransformer
+
+from config import config
 
 
 class TextEmbedder:
     def __init__(self):
-        #Initialize model for embeddings 
+        # Initialize model for embeddings
         model_name = config["embeddings"]["model_name"]
         print(f"Loading embedding model: {model_name}")
         self.model = SentenceTransformer(model_name)
@@ -54,11 +54,13 @@ class TextEmbedder:
             # ── Step 7: Store metadata separately ─────────────────
             # FAISS only stores vectors — we track sources/chunk_ids ourselves
             for chunk in batch:
-                self.metadata.append({
-                    "chunk_id": chunk["chunk_id"],
-                    "source": chunk["source"],
-                    "text": chunk["text"]
-                })
+                self.metadata.append(
+                    {
+                        "chunk_id": chunk["chunk_id"],
+                        "source": chunk["source"],
+                        "text": chunk["text"],
+                    }
+                )
 
             print(f"  Processed batch {i // batch_size + 1} ({min(i + batch_size, total)}/{total})")
 

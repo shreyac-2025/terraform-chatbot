@@ -2,22 +2,23 @@
 
 import sys
 from pathlib import Path
+
 sys.path.append(str(Path(__file__).parent.parent))
 
-import streamlit as st
 import json
 from datetime import datetime
+
+import streamlit as st
+
 from chatbot.chatbot import TerraformChatbot
 
 st.set_page_config(
-    page_title="Terraform RAG",
-    page_icon="🏗️",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    page_title="Terraform RAG", page_icon="🏗️", layout="wide", initial_sidebar_state="expanded"
 )
 
 # ── History helpers ────────────────────────────────────────────
 HISTORY_FILE = Path("data/history.json")
+
 
 def load_history() -> list:
     try:
@@ -28,70 +29,117 @@ def load_history() -> list:
         pass
     return []
 
+
 def save_history(history: list):
     HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
     with open(HISTORY_FILE, "w") as f:
         json.dump(history, f, indent=2)
 
+
 def add_to_history(question: str, answer: str, sources: list):
     history = load_history()
-    history.insert(0, {
-        "question": question,
-        "answer": answer,
-        "sources": sources,
-        "timestamp": datetime.now().strftime("%b %d, %H:%M")
-    })
+    history.insert(
+        0,
+        {
+            "question": question,
+            "answer": answer,
+            "sources": sources,
+            "timestamp": datetime.now().strftime("%b %d, %H:%M"),
+        },
+    )
     save_history(history[:50])
+
 
 # ── Color themes ───────────────────────────────────────────────
 THEMES = {
-    "Sand":  {"bg": "#f0ede8", "sidebar": "#e5e1db", "border": "#c8c4bc", "text": "#111010", "muted": "#5a5754", "accent": "#5c6ac4"},
-    "Sage":  {"bg": "#e8ede6", "sidebar": "#dde4da", "border": "#b8c4b4", "text": "#101410", "muted": "#485a44", "accent": "#3a6b48"},
-    "Blush": {"bg": "#ede8ea", "sidebar": "#e4dade", "border": "#c4b4ba", "text": "#18100f", "muted": "#6a4a52", "accent": "#9a3858"},
-    "Slate": {"bg": "#e8eaf0", "sidebar": "#dde0e8", "border": "#b8bec8", "text": "#10111a", "muted": "#485060", "accent": "#2d4a7a"},
-    "Dusk":  {"bg": "#ece8f0", "sidebar": "#e2dce8", "border": "#c0b8cc", "text": "#140f1a", "muted": "#584870", "accent": "#6a3898"},
+    "Sand": {
+        "bg": "#f0ede8",
+        "sidebar": "#e5e1db",
+        "border": "#c8c4bc",
+        "text": "#111010",
+        "muted": "#5a5754",
+        "accent": "#5c6ac4",
+    },
+    "Sage": {
+        "bg": "#e8ede6",
+        "sidebar": "#dde4da",
+        "border": "#b8c4b4",
+        "text": "#101410",
+        "muted": "#485a44",
+        "accent": "#3a6b48",
+    },
+    "Blush": {
+        "bg": "#ede8ea",
+        "sidebar": "#e4dade",
+        "border": "#c4b4ba",
+        "text": "#18100f",
+        "muted": "#6a4a52",
+        "accent": "#9a3858",
+    },
+    "Slate": {
+        "bg": "#e8eaf0",
+        "sidebar": "#dde0e8",
+        "border": "#b8bec8",
+        "text": "#10111a",
+        "muted": "#485060",
+        "accent": "#2d4a7a",
+    },
+    "Dusk": {
+        "bg": "#ece8f0",
+        "sidebar": "#e2dce8",
+        "border": "#c0b8cc",
+        "text": "#140f1a",
+        "muted": "#584870",
+        "accent": "#6a3898",
+    },
 }
 
 # ── Sidebar ────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("""
+    st.markdown(
+        """
         <div style='font-family: monospace; font-size: 13px; font-weight: 600;
                     margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #c8c4bc;'>
             🏗️ terraform / docs
         </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
     # Theme picker
-    st.markdown("""
+    st.markdown(
+        """
         <div style='font-size:11px; color:#5a5754; margin-bottom:6px;
                     font-family:monospace; text-transform:uppercase; letter-spacing:0.06em;'>
             Theme
         </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
     selected_theme = st.selectbox(
-        "theme",
-        options=list(THEMES.keys()),
-        index=0,
-        label_visibility="collapsed"
+        "theme", options=list(THEMES.keys()), index=0, label_visibility="collapsed"
     )
 
     st.divider()
 
     # History section
-    st.markdown("""
+    st.markdown(
+        """
         <div style='font-size:11px; color:#5a5754; margin-bottom:8px;
                     font-family:monospace; text-transform:uppercase; letter-spacing:0.06em;'>
             History
         </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
     history = load_history()
 
     if not history:
         st.markdown(
             "<div style='font-size:12px; color:#9b9895; padding: 4px 0;'>No questions yet</div>",
-            unsafe_allow_html=True
+            unsafe_allow_html=True,
         )
     else:
         for i, item in enumerate(history):
@@ -105,7 +153,7 @@ with st.sidebar:
             st.markdown(
                 f"<div style='font-family:monospace; font-size:10px; "
                 f"color:#9b9895; margin:-2px 0 8px 2px;'>{item['timestamp']}</div>",
-                unsafe_allow_html=True
+                unsafe_allow_html=True,
             )
 
         st.divider()
@@ -117,7 +165,8 @@ with st.sidebar:
 t = THEMES[selected_theme]
 
 # ── CSS ────────────────────────────────────────────────────────
-st.markdown(f"""
+st.markdown(
+    f"""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
 
@@ -286,17 +335,22 @@ st.markdown(f"""
     ::-webkit-scrollbar {{ width: 4px; }}
     ::-webkit-scrollbar-thumb {{ background: {t['border']}; border-radius: 2px; }}
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
+
 
 # ── Load chatbot ───────────────────────────────────────────────
 @st.cache_resource
 def load_chatbot():
     return TerraformChatbot()
 
+
 chatbot = load_chatbot()
 
 # ── Header ─────────────────────────────────────────────────────
-st.markdown(f"""
+st.markdown(
+    f"""
     <div style='margin-bottom: 2.5rem; padding-bottom: 1.5rem;
                 border-bottom: 2px solid {t['border']};'>
         <div style='font-family: IBM Plex Mono, monospace; font-size: 36px;
@@ -309,7 +363,9 @@ st.markdown(f"""
             Ask questions about Terraform — answers grounded in official documentation
         </div>
     </div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 # ── Session state ──────────────────────────────────────────────
 if "messages" not in st.session_state:
@@ -319,68 +375,71 @@ if "messages" not in st.session_state:
 if "load_from_history" in st.session_state:
     item = st.session_state.pop("load_from_history")
     st.session_state.messages = [
-        {"role": "user",      "content": item["question"], "sources": []},
-        {"role": "assistant", "content": item["answer"],   "sources": item["sources"]}
+        {"role": "user", "content": item["question"], "sources": []},
+        {"role": "assistant", "content": item["answer"], "sources": item["sources"]},
     ]
     st.rerun()
 
 # ── Render existing messages ───────────────────────────────────
 for msg in st.session_state.messages:
     is_user = msg["role"] == "user"
-    label = "You"  if is_user else "Terraform Assistant"
-    label_color = t['muted'] if is_user else t['accent']
+    label = "You" if is_user else "Terraform Assistant"
+    label_color = t["muted"] if is_user else t["accent"]
 
-    st.markdown(f"""
+    st.markdown(
+        f"""
         <div class='msg-row'>
             <div class='msg-label' style='color: {label_color};'>{label}</div>
             <div class='msg-text'>{msg['content']}</div>
         </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
     if not is_user and msg.get("sources"):
         with st.expander("sources", expanded=False):
             for s in msg["sources"]:
-                st.markdown(
-                    f"<span class='source-pill'>{s}</span>",
-                    unsafe_allow_html=True
-                )
+                st.markdown(f"<span class='source-pill'>{s}</span>", unsafe_allow_html=True)
 
 # ── Chat input ─────────────────────────────────────────────────
 question = st.chat_input("Ask anything about Terraform...")
 
 if question:
     # Render user message
-    st.markdown(f"""
+    st.markdown(
+        f"""
         <div class='msg-row'>
             <div class='msg-label' style='color: {t['muted']};'>You</div>
             <div class='msg-text'>{question}</div>
         </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
     # Generate answer
     with st.spinner(""):
         result = chatbot.ask(question)
 
-    answer  = result["answer"]
+    answer = result["answer"]
     sources = result["sources"]
 
     # Render assistant message
-    st.markdown(f"""
+    st.markdown(
+        f"""
         <div class='msg-row'>
             <div class='msg-label' style='color: {t['accent']};'>Terraform Assistant</div>
             <div class='msg-text'>{answer}</div>
         </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
     if sources:
         with st.expander("sources", expanded=False):
             for s in sources:
-                st.markdown(
-                    f"<span class='source-pill'>{s}</span>",
-                    unsafe_allow_html=True
-                )
+                st.markdown(f"<span class='source-pill'>{s}</span>", unsafe_allow_html=True)
 
     # Save to session + disk
-    st.session_state.messages.append({"role": "user",      "content": question, "sources": []})
-    st.session_state.messages.append({"role": "assistant", "content": answer,   "sources": sources})
+    st.session_state.messages.append({"role": "user", "content": question, "sources": []})
+    st.session_state.messages.append({"role": "assistant", "content": answer, "sources": sources})
     add_to_history(question, answer, sources)

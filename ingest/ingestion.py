@@ -1,11 +1,12 @@
-import os 
-import requests 
-from bs4 import BeautifulSoup
-from config import config
-from pathlib import Path
 import time
+from pathlib import Path
 
-TERRAFORM_PAGES=[
+import requests
+from bs4 import BeautifulSoup
+
+from config import config
+
+TERRAFORM_PAGES = [
     "https://developer.hashicorp.com/terraform/docs",
     "https://developer.hashicorp.com/terraform/language",
     "https://developer.hashicorp.com/terraform/language/resources",
@@ -18,9 +19,8 @@ TERRAFORM_PAGES=[
     "https://developer.hashicorp.com/terraform/language/functions",
 ]
 
-Headers = {
-    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
-}
+Headers = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
+
 
 def fetch_page(url: str) -> str | None:
     """Fetch raw html from url, return none if not found"""
@@ -35,8 +35,8 @@ def fetch_page(url: str) -> str | None:
         print(f"Error failed to fetch for Exception {e}")
         return None
 
-        
-def parse_page(html:str) -> str:
+
+def parse_page(html: str) -> str:
     """Extract Readable text from HTML using Beautiful Soup"""
 
     soup = BeautifulSoup(html, "html.parser")
@@ -52,32 +52,33 @@ def parse_page(html:str) -> str:
         text = main_content.get_text(separator="\n")
     else:
         text = soup.get_text(separator="\n")
-    
-    #Clean excessive whitespaces 
+
+    # Clean excessive whitespaces
     lines = [line.strip() for line in text.splitlines()]
     cleaned = "\n".join(line for line in lines if line)
 
     return cleaned
 
-def save_text(text: str, url:str, output_dir:Path) -> str:
+
+def save_text(text: str, url: str, output_dir: Path) -> str:
     slug = url.replace("https://", "").replace("/", "_").replace(".", "_")
-    filename = output_dir/f"{slug}.txt"
+    filename = output_dir / f"{slug}.txt"
 
     with open(filename, "w", encoding="utf-8") as f:
         f.write(f"SOURCE: {url} \n")
-        f.write("="*60 + "\n\n")
+        f.write("=" * 60 + "\n\n")
         f.write(text)
 
     print(f"Saved {filename.name} {len(text)} chars")
 
+
 def scrape_all():
     """Main function — scrapes all pages and saves to data/raw."""
     # Load paths from config
-    output_dir = Path(config['data']['raw_data_dir'])
-    delay = config['scapper']['delay_between_requests']
+    output_dir = Path(config["data"]["raw_data_dir"])
+    delay = config["scapper"]["delay_between_requests"]
 
-
-    #create output directory if not present 
+    # create output directory if not present
     output_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"Starting scrape → saving to {output_dir}/\n")
@@ -90,7 +91,9 @@ def scrape_all():
             text = parse_page(html)
             if len(text) < 200:
                 # Very short = JS-rendered page, content didn't load
-                print(f"  [WARN] Very little text extracted ({len(text)} chars) — likely JS-rendered")
+                print(
+                    f"  [WARN] Very little text extracted ({len(text)} chars) — likely JS-rendered"
+                )
         save_text(text, url, output_dir)
 
         if i < len(TERRAFORM_PAGES) - 1:
@@ -98,12 +101,6 @@ def scrape_all():
 
     print(f"\nDone! {len(TERRAFORM_PAGES)} pages processed.")
 
+
 if __name__ == "__main__":
     scrape_all()
-
-
-
-
-
-
-

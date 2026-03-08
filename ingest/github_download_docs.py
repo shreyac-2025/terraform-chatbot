@@ -1,25 +1,24 @@
-import requests
+import os
+import re
 import time
-import re 
-import os 
 from pathlib import Path
-from dotenv import load_dotenv
-from config import config
 
+import requests
+from dotenv import load_dotenv
+
+from config import config
 
 # Load token from .env
 load_dotenv()
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 
 REPO_OWNER = "hashicorp"
-REPO_NAME = "web-unified-docs"     
+REPO_NAME = "web-unified-docs"
 BRANCH = "main"
-DOCS_PATH = "content/terraform/v1.14.x/docs"  
+DOCS_PATH = "content/terraform/v1.14.x/docs"
 
-HEADERS = {
-    "Authorization": f"token {GITHUB_TOKEN}",
-    "Accept": "application/vnd.github.v3+json"
-}
+HEADERS = {"Authorization": f"token {GITHUB_TOKEN}", "Accept": "application/vnd.github.v3+json"}
+
 
 def get_files_recursive(path: str) -> list[dict]:
     """
@@ -27,10 +26,10 @@ def get_files_recursive(path: str) -> list[dict]:
     Unlike the tree API, this doesn't get truncated.
     """
     url = f"https://api.github.com/repos/{REPO_OWNER}/{REPO_NAME}/contents/{path}?ref={BRANCH}"
-    
+
     response = requests.get(url, headers=HEADERS, timeout=15)
     response.raise_for_status()
-    
+
     items = response.json()
     mdx_files = []
 
@@ -39,13 +38,15 @@ def get_files_recursive(path: str) -> list[dict]:
             # Recurse into subfolder
             print(f"  Scanning folder: {item['path']}")
             mdx_files.extend(get_files_recursive(item["path"]))
-        
+
         elif item["type"] == "file" and item["name"].endswith(".mdx"):
-            mdx_files.append({
-                "path": item["path"],
-                "download_url": item["download_url"]  # direct download link
-            })
-        
+            mdx_files.append(
+                {
+                    "path": item["path"],
+                    "download_url": item["download_url"],  # direct download link
+                }
+            )
+
         time.sleep(0.1)  # small delay per API call
 
     return mdx_files
@@ -57,7 +58,7 @@ def download_raw_file(file_path: str) -> str | None:
     This bypasses the API and just fetches the file like a regular HTTP request.
     """
     raw_url = f"https://raw.githubusercontent.com/{REPO_OWNER}/{REPO_NAME}/{BRANCH}/{file_path}"
-    
+
     try:
         response = requests.get(raw_url, headers=HEADERS, timeout=10)
         response.raise_for_status()
@@ -86,9 +87,9 @@ def clean_mdx(raw_text: str) -> str:
 
     # Remove JSX component tags but keep their inner text content
     # e.g. <Note> some text </Note> → some text
-    raw_text = re.sub(r"<[A-Z][^>]*>", "", raw_text)   # opening tags like <Note>
+    raw_text = re.sub(r"<[A-Z][^>]*>", "", raw_text)  # opening tags like <Note>
     raw_text = re.sub(r"</[A-Z][^>]*>", "", raw_text)  # closing tags like </Note>
-    raw_text = re.sub(r"<[A-Z][^/]*/?>", "", raw_text) # self closing like <Tab />
+    raw_text = re.sub(r"<[A-Z][^/]*/?>", "", raw_text)  # self closing like <Tab />
 
     # Clean up excessive blank lines (more than 2 in a row → just 1)
     raw_text = re.sub(r"\n{3,}", "\n\n", raw_text)
@@ -105,10 +106,10 @@ def save_file(text: str, file_path: str, output_dir: Path) -> None:
     # Strip the leading docs path to get relative path
     # website/docs/language/resources.mdx → language/resources.mdx
     relative_path = Path(file_path).relative_to(DOCS_PATH)
-    
+
     # Change extension to .txt
     save_path = output_dir / relative_path.with_suffix(".txt")
-    
+
     # Create subdirectories if needed
     save_path.parent.mkdir(parents=True, exist_ok=True)
 

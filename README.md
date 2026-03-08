@@ -9,6 +9,7 @@ A local Retrieval-Augmented Generation (RAG) chatbot that answers questions abou
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.x-red?style=flat-square&logo=streamlit)
 ![Ollama](https://img.shields.io/badge/Ollama-llama3.2:3b-green?style=flat-square)
 ![FAISS](https://img.shields.io/badge/Vector_Store-FAISS-orange?style=flat-square)
+![uv](https://img.shields.io/badge/package_manager-uv-DE5FE9?style=flat-square)
 
 ---
 
@@ -69,7 +70,7 @@ Every answer includes source attribution so you can verify where the information
 | Vector Store | FAISS | No pydantic conflicts, production-grade |
 | UI | Streamlit | Fast to build, clean interface |
 | Data Source | HashiCorp GitHub MDX | Official docs, clean markdown |
-
+| Packaging | uv | Fast modern Python package manager |
 ---
 
 ## Project Structure
@@ -111,65 +112,50 @@ terraform-rag-chatbot/
 ## Setup
 
 ### Prerequisites
-
 - Python 3.11+
 - [Ollama](https://ollama.com) installed
+- [uv](https://docs.astral.sh/uv/) — fast Python package manager
 
 ### 1. Clone the repo
-
 ```bash
 git clone https://github.com/yourusername/terraform-rag-chatbot.git
 cd terraform-rag-chatbot
 ```
 
 ### 2. Install dependencies
-
 ```bash
-pip install -e .
+uv sync
 ```
 
 ### 3. Set up environment variables
-
 ```bash
 cp .env.example .env
 ```
-
-Edit `.env` and add your GitHub token (needed for doc downloading):
+Edit `.env` and add your GitHub token:
 ```
 GITHUB_TOKEN=your_github_token_here
 ```
 
-Get a free token at: GitHub → Settings → Developer Settings → Personal Access Tokens
-
 ### 4. Pull the LLM
-
 ```bash
 ollama pull llama3.2:3b
 ```
 
 ### 5. Run the data pipeline
-
 ```bash
-# Download Terraform docs from GitHub
-python ingest/github_downloader.py
-
-# Chunk the docs
-python ingest/chunker.py
-
-# Generate embeddings and build FAISS index
-python ingest/embedder.py
+uv run python ingest/github_downloader.py
+uv run python ingest/chunker.py
+uv run python ingest/embedder.py
 ```
 
 ### 6. Start the chatbot
-
 ```bash
-# Start Ollama in one terminal
+# terminal 1
 ollama serve
 
-# Start the UI in another terminal
-streamlit run app/app.py
+# terminal 2
+uv run streamlit run app/app.py
 ```
-
 ---
 
 ## Configuration
