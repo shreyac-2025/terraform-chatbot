@@ -1,6 +1,6 @@
 import requests
 
-from config import config
+from config.config import config
 from retriever.retriever import TextRetriever
 
 
@@ -53,7 +53,7 @@ class TerraformChatbot:
         sources = list(set([chunk["source"] for chunk in chunks]))
 
         # Step 6 — return answer and sources
-        return {"answer": answer, "sources": sources}
+        return {"answer": answer, "sources": sources, "has_context": len(chunks) > 0}
 
 
 if __name__ == "__main__":

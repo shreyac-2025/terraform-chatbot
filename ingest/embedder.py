@@ -4,7 +4,7 @@ from pathlib import Path
 import faiss
 from sentence_transformers import SentenceTransformer
 
-from config import config
+from config.config import config
 
 
 class TextEmbedder:

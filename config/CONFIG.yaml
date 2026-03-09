@@ -10,7 +10,7 @@ vector_store:
 
 llm:
   provider: "ollama"
-  model: "llama3.2:3b"        # ← fix: was "llama3.2.3b" (dot should be colon)
+  model: "qwen3:4b"
   base_url: "http://localhost:11434/api/generate"  # ← add this
   temperature: 0.2             # ← fix: was "temprature" (typo)
   max_tokens: 1024             # ← add this

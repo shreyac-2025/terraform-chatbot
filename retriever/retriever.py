@@ -4,7 +4,7 @@ from pathlib import Path
 import faiss
 from sentence_transformers import SentenceTransformer
 
-from config import config
+from config.config import config
 
 
 class TextRetriever:
@@ -36,8 +36,15 @@ class TextRetriever:
         faiss.normalize_L2(embedding)
         # search
         distances, indicies = self.index.search(embedding, k=self.top_k)
-        # results
-        results = [self.metadata[i] for i in indicies[0] if i != -1]
+
+        results = []
+
+        for score, idx in zip(distances[0], indicies[0]):
+            if idx == -1:
+                continue
+            if score < 0.3:
+                continue
+            results.append({**self.metadata[idx], "score": float(score)})
         return results
 
 

@@ -434,9 +434,10 @@ if question:
         unsafe_allow_html=True,
     )
 
-    if sources:
+    if result["has_context"] and sources:
         with st.expander("sources", expanded=False):
             for s in sources:
+                print(result["has_context"])
                 st.markdown(f"<span class='source-pill'>{s}</span>", unsafe_allow_html=True)
 
     # Save to session + disk
